@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Registration - Cloud Kitchen</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .tab-buttons {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        .tab-buttons button {
+            background: #00b894;
+            color: #fff;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 5px 5px 0 0;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 0 0.2rem;
+            transition: background 0.2s;
+        }
+        .tab-buttons button.active {
+            background: #0984e3;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <section id="auth-section">
+        <div class="tab-buttons">
+            <button id="login-tab" class="active" onclick="showTab('login')">Login</button>
+            <button id="register-tab" onclick="showTab('register')">Register</button>
+        </div>
+        <div id="login-content" class="tab-content active">
+            <h2>Login</h2>
+            <form action="#" method="post">
+                <label for="login-email">Email:</label>
+                <input type="email" id="login-email" name="email" required>
+                <label for="login-password">Password:</label>
+                <input type="password" id="login-password" name="password" required>
+                <button type="submit">Login</button>
+            </form>
+            <p>Don't have an account? <a href="#" onclick="showTab('register'); return false;">Register here</a></p>
+        </div>
+        <div id="register-content" class="tab-content">
+            <h2>Register</h2>
+            <form action="#" method="post">
+                <label for="register-name">Name:</label>
+                <input type="text" id="register-name" name="name" required>
+                <label for="register-email">Email:</label>
+                <input type="email" id="register-email" name="email" required>
+                <label for="register-password">Password:</label>
+                <input type="password" id="register-password" name="password" required>
+                <button type="submit">Register</button>
+            </form>
+            <p>Already have an account? <a href="#" onclick="showTab('login'); return false;">Login here</a></p>
+        </div>
+    </section>
+    <script>
+        function showTab(tab) {
+            document.getElementById('login-content').classList.remove('active');
+            document.getElementById('register-content').classList.remove('active');
+            document.getElementById('login-tab').classList.remove('active');
+            document.getElementById('register-tab').classList.remove('active');
+            if (tab === 'login') {
+                document.getElementById('login-content').classList.add('active');
+                document.getElementById('login-tab').classList.add('active');
+            } else {
+                document.getElementById('register-content').classList.add('active');
+                document.getElementById('register-tab').classList.add('active');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            var loginForm = document.querySelector('#login-content form');
+            var regForm = document.querySelector('#register-content form');
+
+            // Registration logic
+            regForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                var name = document.getElementById('register-name').value;
+                var email = document.getElementById('register-email').value;
+                var password = document.getElementById('register-password').value;
+                // Save credentials to localStorage
+                localStorage.setItem('cloudkitchen_user_email', email);
+                localStorage.setItem('cloudkitchen_user_password', password);
+                showTab('login');
+                // Show a success message
+                let msg = document.getElementById('register-success-msg');
+                if (!msg) {
+                    msg = document.createElement('div');
+                    msg.id = 'register-success-msg';
+                    msg.style.color = '#00b894';
+                    msg.style.marginTop = '1rem';
+                    msg.textContent = 'Registration successful! Please login.';
+                    document.getElementById('login-content').appendChild(msg);
+                } else {
+                    msg.textContent = 'Registration successful! Please login.';
+                }
+            });
+
+            // Login logic
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                var email = document.getElementById('login-email').value;
+                var password = document.getElementById('login-password').value;
+                var regEmail = localStorage.getItem('cloudkitchen_user_email');
+                var regPassword = localStorage.getItem('cloudkitchen_user_password');
+                let errorMsg = document.getElementById('login-error-msg');
+                if (!regEmail || !regPassword) {
+                    // No registration found
+                    if (!errorMsg) {
+                        errorMsg = document.createElement('div');
+                        errorMsg.id = 'login-error-msg';
+                        errorMsg.style.color = 'red';
+                        errorMsg.style.marginTop = '1rem';
+                        errorMsg.textContent = 'No user registered. Please register first.';
+                        loginForm.appendChild(errorMsg);
+                    } else {
+                        errorMsg.textContent = 'No user registered. Please register first.';
+                    }
+                    return;
+                }
+                if (email === regEmail && password === regPassword) {
+                    window.location.href = 'index.html';
+                } else {
+                    if (!errorMsg) {
+                        errorMsg = document.createElement('div');
+                        errorMsg.id = 'login-error-msg';
+                        errorMsg.style.color = 'red';
+                        errorMsg.style.marginTop = '1rem';
+                        errorMsg.textContent = 'Invalid email or password.';
+                        loginForm.appendChild(errorMsg);
+                    } else {
+                        errorMsg.textContent = 'Invalid email or password.';
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html> 
